@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "instructions": "Drop any CC0 .glb model (e.g. from kenney.nl or quaternius.com) into public/models/ using the filename below, flip enabled to true, and push to GitHub. AssetPipeline auto-scales, grounds at Y=0, enables shadows, and plays embedded idle animations!",
+  "models": {
+    "starter-car": {
+      "url": "./models/starter-car.glb",
+      "enabled": true,
+      "scaleAxis": "z",
+      "targetSize": 4.25,
+      "rotY": 0,
+      "recommendedPack": "Kenney Car Kit (hatchback-sports.glb or sedan.glb)"
+    },
+    "sofa": {
+      "url": "./models/sofa.glb",
+      "enabled": true,
+      "scaleAxis": "z",
+      "targetSize": 3.0,
+      "rotY": 0,
+      "recommendedPack": "Kenney Furniture Kit (loungeSofa.glb)"
+    },
+    "fridge": {
+      "url": "./models/fridge.glb",
+      "enabled": true,
+      "scaleAxis": "y",
+      "targetSize": 2.1,
+      "rotY": 0,
+      "recommendedPack": "Kenney Furniture Kit (kitchenFridgeLarge.glb)"
+    },
+    "traffic-sedan": {
+      "url": "./models/traffic-sedan.glb",
+      "enabled": false,
+      "scaleAxis": "z",
+      "targetSize": 4.35,
+      "rotY": 0,
+      "recommendedPack": "Kenney Car Kit (sedan.glb)"
+    },
+    "house-exterior": {
+      "url": "./models/house-exterior.glb",
+      "enabled": false,
+      "scaleAxis": "x",
+      "targetSize": 8.8,
+      "rotY": 0,
+      "recommendedPack": "Kenney City Kit Suburban (building-type-b.glb)"
+    },
+    "tree": {
+      "url": "./models/tree.glb",
+      "enabled": false,
+      "scaleAxis": "y",
+      "targetSize": 4.2,
+      "rotY": 0,
+      "recommendedPack": "Kenney Nature Kit (tree_oak.glb)"
+    },
+    "dining-table": {
+      "url": "./models/dining-table.glb",
+      "enabled": false,
+      "scaleAxis": "z",
+      "targetSize": 2.1,
+      "rotY": 0,
+      "recommendedPack": "Kenney Furniture Kit (table.glb)"
+    },
+    "human-character": {
+      "url": "./models/human-character.glb",
+      "enabled": false,
+      "scaleAxis": "y",
+      "targetSize": 1.78,
+      "rotY": 0,
+      "recommendedPack": "Kenney Mini Characters 1 (character-male-a.glb / rigged)"
+    },
+    "petrol-pump": {
+      "url": "./models/petrol-pump.glb",
+      "enabled": false,
+      "scaleAxis": "y",
+      "targetSize": 2.2,
+      "rotY": 0,
+      "recommendedPack": "Quaternius / Kenney City Props"
+    },
+    "shopping-trolley": {
+      "url": "./models/shopping-trolley.glb",
+      "enabled": false,
+      "scaleAxis": "z",
+      "targetSize": 0.95,
+      "rotY": 0,
+      "recommendedPack": "Quaternius Supermarket Props"
+    }
+  }
+}
