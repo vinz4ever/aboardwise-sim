@@ -1,8 +1,8 @@
-# Aboardwise 3D Life & Cruise Simulator — `v0.5.0` (Vite + Three.js + PBR + `.glb`)
+# Aboardwise 3D Life & Cruise Simulator — `v0.6.0` (Vite + Three.js + PBR + `.glb`)
 
 Production-ready, offline-first 3D mobile Progressive Web App (PWA) built with **Vite**, **Three.js (`PCFSoftShadowMap`, `ACESFilmicToneMapping`, `RoomEnvironment` PMREM reflections)**, **Workbox (`vite-plugin-pwa`)**, and a drop-in **glTF / `.glb` 3D Asset Pipeline**.
 
-## What Is Included in `v0.5.0`
+## What Is Included in `v0.6.0`
 - **Real Three.js PBR Engine (`src/three/ThreeEngine.js`):** Real-time directional shadow maps, studio metallic/glass environment reflections, bump-mapped brick/paving/tarmac/wood textures, and UK drizzle weather with animated windscreen wipers.
 - **Live `.glb` Asset Pipeline (`src/three/AssetPipeline.js`):** Preloads `public/models/starter-car.glb` (a real glTF 2.0 contoured UK hatchback with 15 nodes, 9 PBR materials, and spinning wheels). Drop any custom `.glb` car model into `public/models/starter-car.glb` and it automatically normalises scale, grounds at `Y=0`, enables shadows, and tints traffic cars!
 - **Overtime Transparency + Instant Cash Side-Gig:** `Phone → Bank` displays a live **Next Payday Forecast** showing accrued overtime hours and estimated net bonus; the Work Terminal also offers a same-day **Instant Cash Parcel Run (+£45.00)**.
