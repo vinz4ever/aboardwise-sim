@@ -1,0 +1,19 @@
+{
+  "name": "aboardwise-life-cruise-sim",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline-first 3D UK Life & Cruise Simulator built with Vite, Three.js PBR shadows, and a glTF/GLB asset pipeline.",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.11",
+    "vite-plugin-pwa": "^0.20.5"
+  }
+}

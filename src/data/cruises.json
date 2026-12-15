@@ -1,0 +1,95 @@
+{
+  "multipliers": {
+    "cabin": {
+      "inside": {
+        "label": "Inside Cabin",
+        "factor": 1.0,
+        "dailyStressBonus": 0
+      },
+      "seaview": {
+        "label": "Sea View",
+        "factor": 1.25,
+        "dailyStressBonus": 6
+      },
+      "balcony": {
+        "label": "Balcony Cabin",
+        "factor": 1.5,
+        "dailyStressBonus": 15
+      }
+    },
+    "season": {
+      "offPeak": {
+        "label": "Off-Peak",
+        "factor": 0.85
+      },
+      "shoulder": {
+        "label": "Shoulder Season",
+        "factor": 1.0
+      },
+      "peak": {
+        "label": "Peak Holiday",
+        "factor": 1.45
+      }
+    },
+    "bookingWindow": {
+      "earlySaver": {
+        "label": "Early Saver (10% Deposit)",
+        "factor": 1.0,
+        "depositRatio": 0.1
+      },
+      "lastMinute": {
+        "label": "Last-Minute Drop (Pay Full)",
+        "factor": 0.75,
+        "depositRatio": 1.0
+      }
+    }
+  },
+  "addons": {
+    "portTransfer": {
+      "coach": {
+        "label": "Return Coach Transfer",
+        "pricePence": 5500,
+        "embarkEnergyCost": 15
+      },
+      "parking": {
+        "label": "Terminal Multi-Storey Parking",
+        "pricePence": 12500,
+        "embarkEnergyCost": 5
+      }
+    },
+    "drinksPackagePerNightPence": 4800,
+    "avgPaygDrinkPence": 725,
+    "insuranceBasePence": 3200,
+    "officialExcursionPerPortPence": 7500,
+    "diyPortEstPence": 1200,
+    "missedShipPenaltyPence": 35000
+  },
+  "itineraries": [
+    {
+      "id": "mini_bruges_4n",
+      "title": "4-Night Northern Europe Mini-Cruise",
+      "departurePort": "Southampton",
+      "portName": "Zeebrugge / Bruges",
+      "nights": 4,
+      "playableSeaDays": 1,
+      "playablePortDays": 1,
+      "annualLeaveRequired": 2,
+      "baseFarePence": 34900,
+      "baseStressReset": 65,
+      "souvenirName": "Bruges Brass Bell"
+    },
+    {
+      "id": "fjords_7n",
+      "title": "7-Night Norwegian Fjords",
+      "departurePort": "Southampton",
+      "portName": "Olden Fjord Pier",
+      "nights": 7,
+      "playableSeaDays": 1,
+      "playablePortDays": 1,
+      "annualLeaveRequired": 5,
+      "baseFarePence": 69900,
+      "baseStressReset": 90,
+      "souvenirName": "Fjord Wooden Troll"
+    }
+  ]
+}

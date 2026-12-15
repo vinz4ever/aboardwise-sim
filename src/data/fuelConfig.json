@@ -1,0 +1,21 @@
+{
+  "meanPencePerLitre": 140.0,
+  "minPencePerLitre": 130.9,
+  "maxPencePerLitre": 154.9,
+  "reversionStrength": 0.25,
+  "maxWeeklyStepPence": 3.0,
+  "supplyCrunchChance": 0.12,
+  "supplyCrunchBonusPence": 8.0,
+  "supplyCrunchDurationWeeks": 2,
+  "stationOffsetsPence": {
+    "supermarket": -3.0,
+    "local": 0.0,
+    "mainRoad": 14.0
+  },
+  "starterCar": {
+    "tankCapacityLitres": 45,
+    "mpg": 42,
+    "milesPerLitre": 9.24,
+    "rushHourBurnMultiplier": 1.15
+  }
+}
