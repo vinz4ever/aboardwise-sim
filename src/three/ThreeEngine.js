@@ -10,8 +10,9 @@ export class ThreeEngine {
     this.hudCtx = hudCanvas.getContext("2d");
 
     this.width = 390;
-    this.height = 500;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.height = 800;
+    // Smart DPR cap keeps sharp visuals on QHD phones while locking 60 FPS!
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.75);
 
     this.renderer = new THREE.WebGLRenderer({
       canvas: glCanvas,
@@ -26,8 +27,6 @@ export class ThreeEngine {
     this.renderer.toneMappingExposure = 1.04;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-    // Studio PMREM reflection map kept at low global intensity (0.24) so it NEVER washes out
-    // directional shadows on matte ground, while clearcoat cars & glass boost envMapIntensity!
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
@@ -37,11 +36,11 @@ export class ThreeEngine {
     this.scene.environmentIntensity = 0.24;
     this.scene.fog = new THREE.Fog(0xb8e0f8, 30, 108);
 
-    this.camera = new THREE.PerspectiveCamera(62, 1, 0.08, 220);
+    this.camera = new THREE.PerspectiveCamera(64, 1, 0.08, 220);
     this.camera.rotation.order = "YXZ";
     this.camState = { x: 0, y: 1.65, z: 0, yaw: 0, pitch: 0, roll: 0 };
 
-    // Balanced High-Contrast Lighting Rig (Crisp, Unmistakable Real-Time Shadows!)
+    // Balanced High-Contrast Lighting Rig (Crisp Real-Time Shadows @ 60 FPS!)
     this.hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x334155, 0.36);
     this.scene.add(this.hemiLight);
 
@@ -49,10 +48,10 @@ export class ThreeEngine {
     this.sunLight = new THREE.DirectionalLight(0xfff5e0, 3.1);
     this.sunLight.position.copy(this.sunOffset);
     this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.set(2048, 2048);
+    this.sunLight.shadow.mapSize.set(1536, 1536);
     this.sunLight.shadow.camera.near = 1;
-    this.sunLight.shadow.camera.far = 75;
-    const d = 19;
+    this.sunLight.shadow.camera.far = 72;
+    const d = 18;
     this.sunLight.shadow.camera.left = -d;
     this.sunLight.shadow.camera.right = d;
     this.sunLight.shadow.camera.top = d;
@@ -62,7 +61,6 @@ export class ThreeEngine {
     this.scene.add(this.sunLight);
     this.scene.add(this.sunLight.target);
 
-    // Persistent 3D Outdoor Sky Elements (Glowing Sun/Moon + Drifting Fluffy Clouds + Distant Hills)
     this.skyGroup = new THREE.Group();
     this._buildSkyElements();
     this.scene.add(this.skyGroup);
@@ -76,6 +74,8 @@ export class ThreeEngine {
     this.colliders = [];
     this.interactableMeshes = [];
     this.hudLabels = [];
+    this.mixers = [];
+    this.showAllLabels = false; // Clean commercial mobile HUD by default!
 
     this._raycaster = new THREE.Raycaster();
     this._ndc = new THREE.Vector2();
@@ -89,7 +89,6 @@ export class ThreeEngine {
   }
 
   _buildSkyElements() {
-    // Glowing Sun / Moon Orb + Soft Halo
     this.sunDiscMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb, fog: false });
     this.sunHaloMat = new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.28, fog: false });
     this.sunOrb = new THREE.Group();
@@ -97,14 +96,13 @@ export class ThreeEngine {
     this.sunOrb.add(new THREE.Mesh(new THREE.SphereGeometry(8.2, 16, 12), this.sunHaloMat));
     this.skyGroup.add(this.sunOrb);
 
-    // Fluffy Low-Poly 3D Clouds drifting across the sky!
     this.clouds = [];
     this.cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0.0, fog: false });
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 10; i++) {
       const cg = new THREE.Group();
-      const angle = (i / 12) * Math.PI * 2;
-      const rad = 52 + (i % 3) * 18;
-      cg.position.set(Math.cos(angle) * rad, 24 + (i % 4) * 5, Math.sin(angle) * rad);
+      const angle = (i / 10) * Math.PI * 2;
+      const rad = 56 + (i % 3) * 18;
+      cg.position.set(Math.cos(angle) * rad, 25 + (i % 4) * 5, Math.sin(angle) * rad);
       const puffCount = 3 + (i % 2);
       for (let p = 0; p < puffCount; p++) {
         const s = 3.2 + ((p + i) % 3) * 1.4;
@@ -114,15 +112,14 @@ export class ThreeEngine {
         cg.add(puff);
       }
       this.skyGroup.add(cg);
-      this.clouds.push({ group: cg, angle, rad, speed: 0.008 + (i % 3) * 0.004 });
+      this.clouds.push({ group: cg, angle, rad, speed: 0.007 + (i % 3) * 0.003 });
     }
 
-    // 360-degree Distant Rolling Hills Silhouette Ring so the world never ends in an empty void!
     this.hillMat = new THREE.MeshStandardMaterial({ color: 0x3f6e49, roughness: 1.0, metalness: 0.0 });
     const hillsGroup = new THREE.Group();
-    for (let i = 0; i < 18; i++) {
-      const a = (i / 18) * Math.PI * 2;
-      const dist = 94;
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const dist = 96;
       const h = 10 + (i % 4) * 4.5;
       const hill = new THREE.Mesh(new THREE.ConeGeometry(28 + (i % 3) * 8, h, 7), this.hillMat);
       hill.position.set(Math.cos(a) * dist, h * 0.32 - 2, Math.sin(a) * dist);
@@ -135,7 +132,7 @@ export class ThreeEngine {
   resize() {
     const rect = this.glCanvas.parentElement.getBoundingClientRect();
     this.width = Math.max(280, Math.floor(rect.width));
-    this.height = Math.max(240, Math.floor(rect.height));
+    this.height = Math.max(280, Math.floor(rect.height));
     this.renderer.setSize(this.width, this.height, false);
     this.camera.aspect = this.width / Math.max(1, this.height);
     this.camera.updateProjectionMatrix();
@@ -145,13 +142,34 @@ export class ThreeEngine {
     this.hudCtx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
   }
 
+  /**
+   * Properly frees GPU geometries & unshared materials on scene switches so mobile VRAM never leaks!
+   */
   clearWorld() {
+    this.worldGroup.traverse((obj) => {
+      if (obj.isMesh) {
+        if (obj.geometry && !obj.geometry.userData?.shared) {
+          obj.geometry.dispose();
+        }
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) {
+          if (m && !m.userData?.shared) {
+            m.dispose();
+          }
+        }
+      }
+    });
     while (this.worldGroup.children.length > 0) {
       this.worldGroup.remove(this.worldGroup.children[0]);
     }
     this.colliders = [];
     this.interactableMeshes = [];
     this.hudLabels = [];
+    this.mixers = [];
+  }
+
+  addMixer(mixer) {
+    if (mixer) this.mixers.push(mixer);
   }
 
   configureAtmosphere(hour, { isIndoor = false, isCruise = false, weather = "clear" } = {}) {
@@ -164,12 +182,12 @@ export class ThreeEngine {
 
     if (isIndoor) {
       skyTop = "#cbd5e1"; skyHorizon = "#e2e8f0"; fogHex = 0xe2e8f0;
-      this.scene.environmentIntensity = 0.30;
+      this.scene.environmentIntensity = 0.28;
       this.hemiLight.color.setHex(0xfffbeb);
       this.hemiLight.groundColor.setHex(0x475569);
-      this.hemiLight.intensity = 0.52;
-      this.sunLight.intensity = 0.55;
-      this.sunLight.castShadow = false; // Indoor PointLight casts real room shadows!
+      this.hemiLight.intensity = 0.56;
+      this.sunLight.intensity = 0.45;
+      this.sunLight.castShadow = false; // Fast single-pass SpotLight casts indoor shadows!
       this.scene.fog.near = 20; this.scene.fog.far = 58;
     } else if (isCruise) {
       skyTop = "#0284c7"; skyHorizon = "#bae6fd"; fogHex = 0xbae6fd;
@@ -192,7 +210,7 @@ export class ThreeEngine {
       this.hemiLight.groundColor.setHex(0x0b1220);
       this.hemiLight.intensity = 0.25;
       this.sunLight.castShadow = true;
-      this.sunLight.intensity = 1.05; // Crisp cool moonlight shadows!
+      this.sunLight.intensity = 1.05;
       this.sunLight.color.setHex(0x93c5fd);
       this.sunOffset.set(16, 18, 12);
       this.sunDiscMat.color.setHex(0xe0f2fe);
@@ -201,7 +219,6 @@ export class ThreeEngine {
       this.hillMat.color.setHex(0x0f172a);
       this.scene.fog.near = 24; this.scene.fog.far = 92;
     } else if (hour >= 17) {
-      // Dramatic UK Golden Hour — long warm sunset shadows!
       skyTop = "#1e3a5f"; skyHorizon = "#fb923c"; fogHex = 0xef9c66;
       this.scene.environmentIntensity = 0.22;
       this.hemiLight.color.setHex(0xfed7aa);
@@ -210,7 +227,7 @@ export class ThreeEngine {
       this.sunLight.castShadow = true;
       this.sunLight.intensity = 2.95;
       this.sunLight.color.setHex(0xfdba74);
-      this.sunOffset.set(-22, 10, 12); // Low golden sun casts dramatic long shadows!
+      this.sunOffset.set(-22, 10, 12);
       this.sunDiscMat.color.setHex(0xfef08a);
       this.sunHaloMat.color.setHex(0xfb923c);
       this.cloudMat.color.setHex(0xfed7aa);
@@ -232,7 +249,6 @@ export class ThreeEngine {
       this.hillMat.color.setHex(0x475569);
       this.scene.fog.near = 22; this.scene.fog.far = 82;
     } else {
-      // Crisp Sunny British Morning/Afternoon — sharp high-contrast shadows!
       skyTop = "#0369a1"; skyHorizon = "#bae6fd"; fogHex = 0xb8e0f8;
       this.scene.environmentIntensity = 0.24;
       this.hemiLight.color.setHex(0xdbeafe);
@@ -305,12 +321,12 @@ export class ThreeEngine {
     this.camera.position.set(c.x, c.y, c.z);
     this.camera.rotation.set(c.pitch, -c.yaw, c.roll || 0);
 
-    // Keep shadow frustum locked cleanly around the player with matrixWorld updated!
-    this.sunLight.position.set(c.x + this.sunOffset.x, this.sunOffset.y, c.z + this.sunOffset.z);
-    this.sunLight.target.position.set(c.x, 0, c.z - 2);
-    this.sunLight.target.updateMatrixWorld();
+    if (this.sunLight.castShadow) {
+      this.sunLight.position.set(c.x + this.sunOffset.x, this.sunOffset.y, c.z + this.sunOffset.z);
+      this.sunLight.target.position.set(c.x, 0, c.z - 2);
+      this.sunLight.target.updateMatrixWorld();
+    }
 
-    // Keep sky dome & drifting clouds centred smoothly around the camera
     if (this.skyGroup.visible) {
       this.skyGroup.position.set(c.x, 0, c.z);
       for (const cl of this.clouds) {
@@ -319,6 +335,8 @@ export class ThreeEngine {
         cl.group.position.z = Math.sin(cl.angle) * cl.rad;
       }
     }
+
+    for (const m of this.mixers) m.update(dt);
   }
 
   raycastTap(clientX, clientY, maxRange = 9.0) {
@@ -360,15 +378,17 @@ export class ThreeEngine {
     const ctx = this.hudCtx;
     ctx.clearRect(0, 0, this.width, this.height);
 
+    // Clean Mobile Sim Look: only render sparse landmark beacons unless user opts into All 3D Labels!
     const camPos = this.camera.position;
     const projected = [];
     for (const l of this.hudLabels) {
       if (l.visible === false) continue;
+      if (!this.showAllLabels && !l.beacon) continue;
       const dist = Math.hypot(l.x - camPos.x, l.y - camPos.y, l.z - camPos.z);
       if (dist > (l.maxDist ?? 11)) continue;
       this._projVec.set(l.x, l.y, l.z).project(this.camera);
       if (this._projVec.z > 1 || this._projVec.z < -1) continue;
-      if (Math.abs(this._projVec.x) > 1.15 || Math.abs(this._projVec.y) > 1.15) continue;
+      if (Math.abs(this._projVec.x) > 1.12 || Math.abs(this._projVec.y) > 1.12) continue;
       projected.push({
         ...l,
         sx: (this._projVec.x * 0.5 + 0.5) * this.width,
@@ -383,23 +403,23 @@ export class ThreeEngine {
       const tw1 = ctx.measureText(p.text).width;
       ctx.font = "700 9px system-ui, sans-serif";
       const tw2 = p.sub ? ctx.measureText(p.sub).width : 0;
-      const bw = Math.max(tw1, tw2) + 14;
-      const bh = p.sub ? 29 : 19;
+      const bw = Math.max(tw1, tw2) + 16;
+      const bh = p.sub ? 29 : 20;
       const bx = p.sx - bw / 2;
       const by = p.sy - bh / 2;
 
       ctx.beginPath();
-      ctx.roundRect(bx, by, bw, bh, 7);
-      ctx.fillStyle = p.bg || "rgba(15, 23, 42, 0.85)";
+      ctx.roundRect(bx, by, bw, bh, 9);
+      ctx.fillStyle = p.bg || "rgba(10, 16, 30, 0.72)";
       ctx.fill();
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+      ctx.lineWidth = 1;
       ctx.stroke();
 
       ctx.textAlign = "center";
       ctx.fillStyle = p.color || "#ffffff";
       ctx.font = "800 10.5px system-ui, sans-serif";
-      ctx.fillText(p.text, p.sx, by + 12);
+      ctx.fillText(p.text, p.sx, by + 13);
       if (p.sub) {
         ctx.fillStyle = "#fde047";
         ctx.font = "700 9px system-ui, sans-serif";
