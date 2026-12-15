@@ -1,25 +1,15 @@
-# Aboardwise 3D Life & Cruise Simulator — `v0.6.0` (Vite + Three.js + PBR + `.glb`)
+# Aboardwise 3D Life & Cruise Simulator — `v0.7.0` (Full-Bleed 60 FPS + Artist `.glb` Pipeline)
 
-Production-ready, offline-first 3D mobile Progressive Web App (PWA) built with **Vite**, **Three.js (`PCFSoftShadowMap`, `ACESFilmicToneMapping`, `RoomEnvironment` PMREM reflections)**, **Workbox (`vite-plugin-pwa`)**, and a drop-in **glTF / `.glb` 3D Asset Pipeline**.
+Offline-first mobile 3D UK Life & Cruise Simulator built with **Vite**, **Three.js**, **Workbox PWA**, and a manifest-driven **glTF / `.glb` 3D Asset Pipeline**.
 
-## What Is Included in `v0.6.0`
-- **Real Three.js PBR Engine (`src/three/ThreeEngine.js`):** Real-time directional shadow maps, studio metallic/glass environment reflections, bump-mapped brick/paving/tarmac/wood textures, and UK drizzle weather with animated windscreen wipers.
-- **Live `.glb` Asset Pipeline (`src/three/AssetPipeline.js`):** Preloads `public/models/starter-car.glb` (a real glTF 2.0 contoured UK hatchback with 15 nodes, 9 PBR materials, and spinning wheels). Drop any custom `.glb` car model into `public/models/starter-car.glb` and it automatically normalises scale, grounds at `Y=0`, enables shadows, and tints traffic cars!
-- **Overtime Transparency + Instant Cash Side-Gig:** `Phone → Bank` displays a live **Next Payday Forecast** showing accrued overtime hours and estimated net bonus; the Work Terminal also offers a same-day **Instant Cash Parcel Run (+£45.00)**.
-- **Zero-Rebuild 60 FPS Scene Graphs (`src/three/WorldBuilder.js`):** Scenes build once on transition and update only dynamic transforms (doors, traffic, wheels, NPCs, pump LCD, rain, trolley) each frame.
-- **100% Offline PWA (`vite.config.js`):** Automatically bundles and precaches all JS, CSS, icons, JSON data, and `.glb` models via Workbox for Airplane Mode & sea-day play.
+## What Is New in `v0.7.0`
+- **Full-Bleed 100% Screen 3D Mobile UI:** Edge-to-edge 3D viewport with frosted glassmorphic floating HUD, collapsible guide pill, smooth black fade transitions between scenes, and a single contextual interaction pill (no floating label clutter).
+- **Zero-Drop Driving & Touch Steering Wheel:** Interactive floating touch-drag steering wheel with real analog steering + floating translucent GAS and BRAKE pedals that never drop your touch when approaching stops.
+- **True Dual-Thumb FPS Movement:** Left floating joystick handles forward/back + left/right strafing while dragging anywhere on screen smoothly orbits the camera.
+- **60 FPS GPU Optimisations:** Replaced 6-pass indoor cubemap shadows with fast 1-pass `SpotLight` shadows, added proper GPU geometry/material disposal on scene switches, throttled raycasting (10 Hz) & mini-map (15 Hz), and capped DPR cleanly.
+- **Multi-Model `.glb` Asset Pipeline (`src/data/modelsManifest.json`):** Ships with 3 real `.glb` models (`starter-car.glb`, `sofa.glb`, `fridge.glb`) and 7 ready-to-enable drop-in slots (`traffic-sedan`, `house-exterior`, `tree`, `dining-table`, `human-character` with `AnimationMixer`, `petrol-pump`, `shopping-trolley`).
 
-## Run Locally
-```bash
-npm install
-npm run dev
-```
-
-## Deploy Automatically to Cloudflare Pages via GitHub
-1. Push this folder to a new GitHub repository (e.g. `aboardwise-sim`).
-2. In **Cloudflare Dashboard → Workers & Pages → Create → Pages → Connect to Git**, select the repository.
-3. Configure the build settings:
-   - **Framework preset:** `Vite`
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-4. Click **Save and Deploy**. Every future `git push` automatically builds and updates the live offline PWA!
+## Dropping In Free CC0 Artist `.glb` Models (Kenney.nl / Quaternius)
+1. Download any CC0 `.glb` pack (e.g., **Kenney Car Kit**, **Kenney Furniture Kit**, **Kenney Nature Kit**, **Kenney City Kit Suburban**, **Kenney Mini Characters 1**).
+2. Rename your chosen `.glb` file to match a slot in `src/data/modelsManifest.json` (for example `house-exterior.glb` or `tree.glb`) and drop it into `public/models/`.
+3. Flip `"enabled": true` for that slot in `src/data/modelsManifest.json` and commit to GitHub — Cloudflare Pages builds and precaches the new 3D model automatically!
