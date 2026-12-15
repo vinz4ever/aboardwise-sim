@@ -204,7 +204,7 @@ function createInitialState() {
   return {
     schemaVersion: 1,
     settings: { soundEnabled: true, weather: "clear" },
-    clock: { month: 1, week: 1, dayOfWeek: 0, absoluteDay: 1, hour: 7, minute: 30 },
+    clock: { month: 1, week: 1, dayOfWeek: 0, absoluteDay: 1, hour: 9, minute: 30 },
     player: {
       currentAccountPence: 45000,
       cruisePotPence: 10000,
@@ -1641,7 +1641,7 @@ function renderPhoneTab() {
         <button class="btn btn-danger btn-sm" id="resetSaveBtn" type="button">Reset Save</button>
       </div>
       <div class="card" style="border-color:rgba(245,158,11,0.5);">
-        <div class="card-title">v0.5.0 Three.js Quick Jump</div>
+        <div class="card-title">v0.6.0 Visual Overhaul Jump</div>
         <div class="btn-grid-2">
           <button class="btn btn-sm" id="devDriveway" type="button">🏡 Driveway</button>
           <button class="btn btn-sm" id="devDrive" type="button">🚗 3D Drive</button>
@@ -1651,10 +1651,10 @@ function renderPhoneTab() {
       </div>
       <div class="card">
         <div class="card-title">Three.js PBR Pipeline Status</div>
-        <div class="kv-row"><span>Engine</span><span class="mono text-green">Three.js + PBR Shadows ✓</span></div>
+        <div class="kv-row"><span>Engine</span><span class="mono text-green">Three.js 2048px Shadows + Clearcoat ✓</span></div>
         <div class="kv-row"><span>.GLB Assets Loaded</span><span class="mono text-gold">${engine.assets.loadedNames.join(", ") || "Procedural Fallback"}</span></div>
         <div class="kv-row"><span>Network</span><span class="mono">${navigator.onLine ? "Online" : "Offline ✓"}</span></div>
-        <div class="kv-row"><span>Build</span><span class="mono">v0.5.0 Vite + Three.js</span></div>
+        <div class="kv-row"><span>Build</span><span class="mono">v0.6.0 Visual Overhaul</span></div>
       </div>
     `;
     document.getElementById("setSound").onchange = (e) => { state.settings.soundEnabled = e.target.checked; sfx.enabled = e.target.checked; persist(); };
@@ -1670,7 +1670,7 @@ function renderPhoneTab() {
       try { const p = JSON.parse(await file.text()); if (p?.player && p?.clock) { state = p; await persist(); showToast("Save restored!"); renderPhoneTab(); } } catch { showToast("Invalid JSON."); }
     };
     document.getElementById("resetSaveBtn").onclick = async () => {
-      await clearGameState(); state = createInitialState(); enterDriveway(false); await persist(); closePhone(); showToast("Fresh v0.5.0 save started.");
+      await clearGameState(); state = createInitialState(); enterDriveway(false); await persist(); closePhone(); showToast("Fresh v0.6.0 save started.");
     };
     document.getElementById("devDriveway").onclick = () => { closePhone(); enterDriveway(false); };
     document.getElementById("devDrive").onclick = () => { closePhone(); enterDriveMode(-3, false); };
@@ -1920,7 +1920,7 @@ function tickFrame(nowMs) {
   // Run lightweight per-scene dynamic updater (zero geometry rebuilds!)
   activeSceneUpdater(dt, nowMs, state, runtime);
 
-  engine.render(drawHudOverlay);
+  engine.render(drawHudOverlay, dt);
   renderMiniMap();
 
   if (runtime.scene !== "drive" && runtime.scene !== "forecourt") {

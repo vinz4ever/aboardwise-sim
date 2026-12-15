@@ -182,144 +182,238 @@ export class PBRTextureLibrary {
   }
 
   _buildCore() {
-    // 1. UK Red Brick + Mortar Bump Map
-    this.maps.brick = makeCanvasTex(256, (ctx, s) => {
-      ctx.fillStyle = "#cbd5e1"; ctx.fillRect(0, 0, s, s);
-      const rows = 10, cols = 5, rh = s / rows, cw = s / cols;
+    // Soft Radial Contact AO Shadow Texture (grounds cars, people, and furniture!)
+    this.maps.shadow = makeCanvasTex(128, (ctx, s) => {
+      const g = ctx.createRadialGradient(s / 2, s / 2, 8, s / 2, s / 2, s / 2);
+      g.addColorStop(0, "rgba(0,0,0,0.68)");
+      g.addColorStop(0.55, "rgba(0,0,0,0.34)");
+      g.addColorStop(1, "rgba(0,0,0,0.0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
+    }, { repeat: false });
+
+    // 1. High-Detail 512px Weathered UK Red Brick + Deep Mortar Bump
+    this.maps.brick = makeCanvasTex(512, (ctx, s) => {
+      ctx.fillStyle = "#b8afa3"; ctx.fillRect(0, 0, s, s);
+      const rows = 14, cols = 6, rh = s / rows, cw = s / cols;
       for (let r = 0; r < rows; r++) {
         const off = (r % 2) * (cw / 2);
         for (let c = -1; c <= cols; c++) {
-          const sh = ((r * 7 + c * 13) & 3) * 9;
-          ctx.fillStyle = `rgb(${164 + sh}, ${74 + Math.floor(sh / 2)}, ${52 + Math.floor(sh / 3)})`;
-          ctx.fillRect(c * cw + off + 2.5, r * rh + 2.5, cw - 5, rh - 4);
+          const hash = ((r * 19 + c * 31) & 15);
+          const red = 148 + hash * 2.5;
+          const grn = 68 + (hash % 6) * 4;
+          const blu = 48 + (hash % 4) * 4;
+          const bx = c * cw + off + 3, by = r * rh + 3, bw = cw - 6, bh = rh - 5;
+          ctx.fillStyle = `rgb(${Math.round(red)}, ${Math.round(grn)}, ${Math.round(blu)})`;
+          ctx.fillRect(bx, by, bw, bh);
+          // Subtle brick face texture speckles
+          ctx.fillStyle = hash % 2 ? "rgba(0,0,0,0.09)" : "rgba(255,230,200,0.08)";
+          ctx.fillRect(bx + 4, by + 4, bw * 0.4, bh * 0.45);
         }
       }
     });
-    this.bumps.brick = makeCanvasTex(256, (ctx, s) => {
-      ctx.fillStyle = "#404040"; ctx.fillRect(0, 0, s, s);
-      const rows = 10, cols = 5, rh = s / rows, cw = s / cols;
+    this.bumps.brick = makeCanvasTex(512, (ctx, s) => {
+      ctx.fillStyle = "#222222"; ctx.fillRect(0, 0, s, s);
+      const rows = 14, cols = 6, rh = s / rows, cw = s / cols;
       for (let r = 0; r < rows; r++) {
         const off = (r % 2) * (cw / 2);
         for (let c = -1; c <= cols; c++) {
-          ctx.fillStyle = "#dcdcdc";
-          ctx.fillRect(c * cw + off + 2.5, r * rh + 2.5, cw - 5, rh - 4);
+          ctx.fillStyle = "#e2e2e2";
+          ctx.fillRect(c * cw + off + 3, r * rh + 3, cw - 6, rh - 5);
         }
       }
     }, { isSRGB: false });
 
-    // 2. Paved UK Block Driveway + Bump
-    this.maps.paving = makeCanvasTex(256, (ctx, s) => {
-      ctx.fillStyle = "#525c6b"; ctx.fillRect(0, 0, s, s);
-      const rows = 10, cols = 5, rh = s / rows, cw = s / cols;
+    // 2. 512px UK Herringbone / Block Paved Driveway + Grit Bump
+    this.maps.paving = makeCanvasTex(512, (ctx, s) => {
+      ctx.fillStyle = "#474e59"; ctx.fillRect(0, 0, s, s);
+      const rows = 14, cols = 7, rh = s / rows, cw = s / cols;
       for (let r = 0; r < rows; r++) {
         const off = (r % 2) * (cw / 2);
         for (let c = -1; c <= cols; c++) {
-          const v = 132 + (((r * 11 + c * 5) & 3) * 11);
-          ctx.fillStyle = `rgb(${v},${v - 5},${v - 11})`;
-          ctx.fillRect(c * cw + off + 2, r * rh + 2, cw - 4, rh - 4);
+          const h = (r * 13 + c * 23) & 7;
+          const base = 122 + h * 6;
+          const warm = (h % 3 === 0) ? 14 : 0;
+          ctx.fillStyle = `rgb(${base + warm}, ${base + Math.floor(warm * 0.4)}, ${base - 8})`;
+          ctx.fillRect(c * cw + off + 2.5, r * rh + 2.5, cw - 5, rh - 5);
         }
       }
     });
-    this.bumps.paving = makeCanvasTex(256, (ctx, s) => {
-      ctx.fillStyle = "#303030"; ctx.fillRect(0, 0, s, s);
-      const rows = 10, cols = 5, rh = s / rows, cw = s / cols;
+    this.bumps.paving = makeCanvasTex(512, (ctx, s) => {
+      ctx.fillStyle = "#282828"; ctx.fillRect(0, 0, s, s);
+      const rows = 14, cols = 7, rh = s / rows, cw = s / cols;
       for (let r = 0; r < rows; r++) {
         const off = (r % 2) * (cw / 2);
         for (let c = -1; c <= cols; c++) {
-          ctx.fillStyle = "#d0d0d0";
-          ctx.fillRect(c * cw + off + 2, r * rh + 2, cw - 4, rh - 4);
+          ctx.fillStyle = "#d8d8d8";
+          ctx.fillRect(c * cw + off + 2.5, r * rh + 2.5, cw - 5, rh - 5);
         }
       }
     }, { isSRGB: false });
 
-    // 3. UK Tarmac Road + Aggregate Grain Bump
-    this.maps.road = makeCanvasTex(256, (ctx, s) => {
-      ctx.fillStyle = "#262e3a"; ctx.fillRect(0, 0, s, s);
-      for (let i = 0; i < 650; i++) {
-        const x = (i * 53) % s, y = (i * 97) % s;
-        ctx.fillStyle = i % 2 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.12)";
+    // 3. 512px UK Asphalt Tarmac Road with Tyre-Wear Tracks & Double Yellow/White Markings
+    this.maps.road = makeCanvasTex(512, (ctx, s) => {
+      ctx.fillStyle = "#252d38"; ctx.fillRect(0, 0, s, s);
+      // Darker tyre-wear tracks in both lanes
+      ctx.fillStyle = "rgba(10, 14, 22, 0.28)";
+      ctx.fillRect(s * 0.16, 0, s * 0.10, s);
+      ctx.fillRect(s * 0.34, 0, s * 0.10, s);
+      ctx.fillRect(s * 0.56, 0, s * 0.10, s);
+      ctx.fillRect(s * 0.74, 0, s * 0.10, s);
+      // Asphalt mineral grain
+      for (let i = 0; i < 2400; i++) {
+        const x = (i * 73) % s, y = (i * 139) % s;
+        ctx.fillStyle = i % 2 ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.14)";
         ctx.fillRect(x, y, 2, 2);
       }
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillRect(9, 0, 7, s); ctx.fillRect(s - 16, 0, 7, s);
+      // Subtle yellow roadside double lines + white dashed centre line
+      ctx.fillStyle = "#eab308";
+      ctx.fillRect(10, 0, 6, s); ctx.fillRect(20, 0, 6, s);
+      ctx.fillRect(s - 16, 0, 6, s); ctx.fillRect(s - 26, 0, 6, s);
       ctx.fillStyle = "#f8fafc";
-      ctx.fillRect(s / 2 - 4, 24, 8, 122);
+      ctx.fillRect(s / 2 - 5, 42, 10, 210);
     });
-    this.bumps.road = makeCanvasTex(256, (ctx, s) => {
+    this.bumps.road = makeCanvasTex(512, (ctx, s) => {
       ctx.fillStyle = "#808080"; ctx.fillRect(0, 0, s, s);
-      for (let i = 0; i < 900; i++) {
-        const x = (i * 41) % s, y = (i * 83) % s;
-        ctx.fillStyle = i % 2 ? "#a8a8a8" : "#585858";
+      for (let i = 0; i < 2200; i++) {
+        const x = (i * 61) % s, y = (i * 113) % s;
+        ctx.fillStyle = i % 2 ? "#aaaaaa" : "#555555";
         ctx.fillRect(x, y, 2, 2);
       }
     }, { isSRGB: false });
 
-    // 4. Grass Lawn
-    this.maps.grass = makeCanvasTex(256, (ctx, s) => {
-      ctx.fillStyle = "#2d7a36"; ctx.fillRect(0, 0, s, s);
-      for (let i = 0; i < 900; i++) {
-        const x = (i * 37) % s, y = (i * 71) % s;
-        ctx.fillStyle = i % 3 === 0 ? "#43a04c" : "#1f5f27";
-        ctx.fillRect(x, y, 3, 7);
+    // 4. Rich 512px British Garden Lawn with Mowed Stripes!
+    this.maps.grass = makeCanvasTex(512, (ctx, s) => {
+      ctx.fillStyle = "#2d7835"; ctx.fillRect(0, 0, s, s);
+      // Subtle mowed garden lawn stripes
+      ctx.fillStyle = "rgba(85, 175, 85, 0.16)";
+      for (let x = 0; x < s; x += 128) ctx.fillRect(x, 0, 64, s);
+      for (let i = 0; i < 3000; i++) {
+        const x = (i * 47) % s, y = (i * 89) % s;
+        ctx.fillStyle = i % 3 === 0 ? "#46a34f" : "#1d5b24";
+        ctx.fillRect(x, y, 3, 8);
       }
     });
 
-    // 5. Warm Oak Wood Planks + Grain Bump
-    this.maps.wood = makeCanvasTex(256, (ctx, s) => {
+    // 5. 512px Warm Oak Wood Planks with Grain Lines
+    this.maps.wood = makeCanvasTex(512, (ctx, s) => {
       ctx.fillStyle = "#9c6637"; ctx.fillRect(0, 0, s, s);
       const planks = 8, ph = s / planks;
       for (let i = 0; i < planks; i++) {
-        const sh = (i % 3) * 10;
-        ctx.fillStyle = `rgb(${154 + sh}, ${104 + Math.floor(sh * 0.7)}, ${60 + Math.floor(sh * 0.4)})`;
-        ctx.fillRect(0, i * ph + 1.5, s, ph - 3);
-        ctx.fillStyle = "rgba(55,25,8,0.32)";
-        ctx.fillRect(0, i * ph, s, 2);
-        ctx.fillRect(((i * 83) % 190) + 30, i * ph, 2, ph);
+        const sh = (i % 3) * 11;
+        ctx.fillStyle = `rgb(${150 + sh}, ${100 + Math.floor(sh * 0.7)}, ${56 + Math.floor(sh * 0.4)})`;
+        ctx.fillRect(0, i * ph + 2, s, ph - 4);
+        // Fine woodgrain streaks
+        ctx.fillStyle = "rgba(75, 38, 12, 0.14)";
+        for (let g = 0; g < 6; g++) ctx.fillRect(0, i * ph + 6 + g * 9, s, 2);
+        ctx.fillStyle = "rgba(45, 20, 5, 0.36)";
+        ctx.fillRect(0, i * ph, s, 2.5);
+        ctx.fillRect(((i * 137) % 380) + 50, i * ph, 2.5, ph);
       }
     });
+    this.bumps.wood = makeCanvasTex(256, (ctx, s) => {
+      ctx.fillStyle = "#c0c0c0"; ctx.fillRect(0, 0, s, s);
+      const planks = 8, ph = s / planks;
+      ctx.fillStyle = "#303030";
+      for (let i = 0; i < planks; i++) ctx.fillRect(0, i * ph, s, 2);
+    }, { isSRGB: false });
 
-    // 6. Glossy Supermarket Floor Tiles
+    // 6. Terrazzo Glossy Supermarket Floor Tiles
     this.maps.tile = makeCanvasTex(256, (ctx, s) => {
       ctx.fillStyle = "#cbd5e1"; ctx.fillRect(0, 0, s, s);
       for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) {
-        ctx.fillStyle = (x + y) % 2 === 0 ? "#f8fafc" : "#e2e8f0";
+        ctx.fillStyle = (x + y) % 2 === 0 ? "#f8fafc" : "#eef2f6";
         ctx.fillRect(x * 128 + 2, y * 128 + 2, 124, 124);
+      }
+      for (let i = 0; i < 180; i++) {
+        ctx.fillStyle = i % 2 ? "rgba(148,163,184,0.25)" : "rgba(255,255,255,0.45)";
+        ctx.fillRect((i * 43) % s, (i * 71) % s, 3, 3);
       }
     });
 
-    // 7. Cream Living Room Wallpaper
+    // 7. Cream Wallpaper + Kitchen Subway Tile Backsplash
     this.maps.wallpaper = makeCanvasTex(128, (ctx, s) => {
-      ctx.fillStyle = "#f2ede2"; ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = "#f3eee4"; ctx.fillRect(0, 0, s, s);
       ctx.fillStyle = "rgba(175, 160, 135, 0.16)";
       for (let x = 0; x < s; x += 16) ctx.fillRect(x, 0, 2, s);
     });
+    this.maps.backsplash = makeCanvasTex(256, (ctx, s) => {
+      ctx.fillStyle = "#cbd5e1"; ctx.fillRect(0, 0, s, s);
+      const rows = 8, cols = 4, rh = s / rows, cw = s / cols;
+      for (let r = 0; r < rows; r++) {
+        const off = (r % 2) * (cw / 2);
+        for (let c = -1; c <= cols; c++) {
+          ctx.fillStyle = (r + c) % 3 === 0 ? "#f8fafc" : "#f1f5f9";
+          ctx.fillRect(c * cw + off + 2, r * rh + 2, cw - 4, rh - 4);
+        }
+      }
+    });
 
-    // 8. Living Room Rug
+    // 8. Ribbed White UK Garage Door
+    this.maps.garage_door = makeCanvasTex(256, (ctx, s) => {
+      ctx.fillStyle = "#f1f5f9"; ctx.fillRect(0, 0, s, s);
+      for (let y = 0; y < s; y += 22) {
+        ctx.fillStyle = "#cbd5e1"; ctx.fillRect(8, y, s - 16, 4);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(8, y + 4, s - 16, 6);
+      }
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 8; ctx.strokeRect(4, 4, s - 8, s - 8);
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(s / 2 - 14, s * 0.72, 28, 8);
+    }, { repeat: false });
+
+    // 9. Living Room Rug, Framed Art, Curtains, Flowerbed & Striped Awning
     this.maps.rug = makeCanvasTex(256, (ctx, s) => {
       ctx.fillStyle = "#1e3a5f"; ctx.fillRect(0, 0, s, s);
       ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 10; ctx.strokeRect(18, 18, s - 36, s - 36);
       ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 5; ctx.strokeRect(42, 42, s - 84, s - 84);
     }, { repeat: false });
 
-    // 9. Ocean Ripples
+    this.maps.art_cruise = makeCanvasTex(256, (ctx, s) => {
+      ctx.fillStyle = "#78350f"; ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = "#fefce8"; ctx.fillRect(14, 14, s - 28, s - 28);
+      const g = ctx.createLinearGradient(0, 24, 0, 145);
+      g.addColorStop(0, "#0284c7"); g.addColorStop(1, "#bae6fd");
+      ctx.fillStyle = g; ctx.fillRect(24, 24, s - 48, 120);
+      ctx.fillStyle = "#0369a1"; ctx.fillRect(24, 144, s - 48, 88);
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(66, 122, 124, 28);
+      ctx.fillStyle = "#f59e0b"; ctx.fillRect(104, 96, 22, 26);
+      ctx.beginPath(); ctx.arc(192, 62, 18, 0, Math.PI * 2); ctx.fillStyle = "#fde047"; ctx.fill();
+    }, { repeat: false });
+
+    this.maps.curtain = makeCanvasTex(128, (ctx, s) => {
+      ctx.fillStyle = "#334155"; ctx.fillRect(0, 0, s, s);
+      for (let x = 0; x < s; x += 24) {
+        const g = ctx.createLinearGradient(x, 0, x + 24, 0);
+        g.addColorStop(0, "#1e293b"); g.addColorStop(0.5, "#475569"); g.addColorStop(1, "#1e293b");
+        ctx.fillStyle = g; ctx.fillRect(x, 0, 24, s);
+      }
+    });
+
+    this.maps.awning = makeCanvasTex(256, (ctx, s) => {
+      for (let x = 0; x < s; x += 32) {
+        ctx.fillStyle = (x / 32) % 2 === 0 ? "#dc2626" : "#f8fafc";
+        ctx.fillRect(x, 0, 32, s);
+      }
+    });
+
     this.maps.water = makeCanvasTex(256, (ctx, s) => {
       ctx.fillStyle = "#0369a1"; ctx.fillRect(0, 0, s, s);
       for (let y = 0; y < s; y += 16) {
-        ctx.fillStyle = "rgba(186, 230, 253, 0.28)";
-        ctx.fillRect((y * 5) % s, y, 64, 5);
+        ctx.fillStyle = "rgba(186, 230, 253, 0.30)";
+        ctx.fillRect((y * 5) % s, y, 68, 5);
       }
     });
 
-    // 10. Slate Roof Tiles
     this.maps.roof = makeCanvasTex(256, (ctx, s) => {
-      ctx.fillStyle = "#2b3544"; ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = "#242d3a"; ctx.fillRect(0, 0, s, s);
       for (let r = 0; r < 10; r++) {
-        ctx.fillStyle = r % 2 ? "#475569" : "#3b4758";
+        ctx.fillStyle = r % 2 ? "#3f4c5e" : "#333f50";
         ctx.fillRect(0, r * 25.6, s, 23);
       }
     });
+    this.bumps.roof = makeCanvasTex(256, (ctx, s) => {
+      ctx.fillStyle = "#404040"; ctx.fillRect(0, 0, s, s);
+      for (let r = 0; r < 10; r++) { ctx.fillStyle = "#d4d4d4"; ctx.fillRect(0, r * 25.6, s, 21); }
+    }, { isSRGB: false });
 
-    // 11. Window Glass
     this.maps.window = makeCanvasTex(128, (ctx, s) => {
       const g = ctx.createLinearGradient(0, 0, s, s);
       g.addColorStop(0, "#7dd3fc"); g.addColorStop(0.5, "#e0f2fe"); g.addColorStop(1, "#38bdf8");
@@ -329,7 +423,6 @@ export class PBRTextureLibrary {
       ctx.moveTo(0, s * 0.55); ctx.lineTo(s, s * 0.55); ctx.stroke();
     }, { repeat: false });
 
-    // 12. UK Composite Navy Front Door
     this.maps.door = makeCanvasTex(256, (ctx, s) => {
       ctx.fillStyle = "#1e3a8a"; ctx.fillRect(0, 0, s, s);
       ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 10; ctx.strokeRect(5, 5, s - 10, s - 10);
@@ -338,7 +431,6 @@ export class PBRTextureLibrary {
       ctx.fillStyle = "#fbbf24"; ctx.fillRect(192, 116, 24, 12);
     }, { repeat: false });
 
-    // 13. UK 30 MPH Speed Sign
     this.maps.speed30 = makeCanvasTex(128, (ctx, s) => {
       ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, s, s);
       ctx.beginPath(); ctx.arc(s / 2, s / 2, 54, 0, Math.PI * 2);
@@ -349,26 +441,15 @@ export class PBRTextureLibrary {
     }, { repeat: false });
   }
 
-  getTiledMaterial(name, repX = 1, repY = 1, { roughness = 0.85, metalness = 0.05, bumpScale = 0.04, color = 0xffffff } = {}) {
+  getTiledMaterial(name, repX = 1, repY = 1, { roughness = 0.85, metalness = 0.04, bumpScale = 0.05, color = 0xffffff } = {}) {
     const base = this.maps[name];
     const map = base ? base.clone() : null;
-    if (map) {
-      map.repeat.set(repX, repY);
-      map.needsUpdate = true;
-    }
+    if (map) { map.repeat.set(repX, repY); map.needsUpdate = true; }
     const baseBump = this.bumps[name];
     const bumpMap = baseBump ? baseBump.clone() : null;
-    if (bumpMap) {
-      bumpMap.repeat.set(repX, repY);
-      bumpMap.needsUpdate = true;
-    }
+    if (bumpMap) { bumpMap.repeat.set(repX, repY); bumpMap.needsUpdate = true; }
     return new THREE.MeshStandardMaterial({
-      color,
-      map,
-      bumpMap,
-      bumpScale: bumpMap ? bumpScale : 0,
-      roughness,
-      metalness,
+      color, map, bumpMap, bumpScale: bumpMap ? bumpScale : 0, roughness, metalness,
     });
   }
 
@@ -378,8 +459,8 @@ export class PBRTextureLibrary {
     const tex = makeCanvasTex(128, (ctx) => drawProductPackagingCanvas(ctx, sku, isYellow), { repeat: false });
     const mat = new THREE.MeshStandardMaterial({
       map: tex,
-      roughness: sku.shape === "jar" || sku.shape === "tin" ? 0.25 : 0.48,
-      metalness: sku.shape === "tin" ? 0.55 : 0.08,
+      roughness: sku.shape === "jar" || sku.shape === "tin" ? 0.22 : 0.46,
+      metalness: sku.shape === "tin" ? 0.55 : 0.06,
     });
     this.productMats.set(key, mat);
     return mat;
@@ -393,14 +474,9 @@ export class PBRTextureLibrary {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.needsUpdate = true;
     return {
-      canvas: c,
-      texture: tex,
+      canvas: c, texture: tex,
       material: new THREE.MeshStandardMaterial({
-        map: tex,
-        emissive: new THREE.Color(0xffffff),
-        emissiveMap: tex,
-        emissiveIntensity,
-        roughness: 0.35,
+        map: tex, emissive: new THREE.Color(0xffffff), emissiveMap: tex, emissiveIntensity, roughness: 0.35,
       }),
     };
   }
